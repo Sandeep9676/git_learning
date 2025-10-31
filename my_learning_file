@@ -19,8 +19,6 @@ def run(input_path: str, output_path: str):
           .agg(avg("Marks").alias("Average_Marks"))
     )
 
-    df2.write.mode("overwrite").parquet(output_path)
-    spark.stop()
 
 if __name__ == "__main__":
     import sys
