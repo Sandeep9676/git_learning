@@ -1,0 +1,30 @@
+# examples/sample_pyspark_etl.py
+"""
+Simple PySpark example that reads CSV, aggregates, and writes parquet.
+This is a small sample for a git/demo change — not production-ready.
+"""
+
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, avg
+
+def run(input_path: str, output_path: str):
+    spark = SparkSession.builder.appName("sample_etl").getOrCreate()
+    df = spark.read.option("header", True).csv(input_path)
+
+    # Example transformation: cast marks to int, filter, group
+    df2 = (
+        df.withColumn("Marks", col("Marks").cast("int"))
+          .filter(col("Marks") >= 0)
+          .groupBy("Name")
+          .agg(avg("Marks").alias("Average_Marks"))
+    )
+
+    df2.write.mode("overwrite").parquet(output_path)
+    spark.stop()
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 3:
+        print("Usage: sample_pyspark_etl.py <input_csv> <output_parquet>")
+        sys.exit(1)
+    run(sys.argv[1], sys.argv[2])
